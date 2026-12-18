@@ -8,6 +8,8 @@
     "test": "node --test",
     "validate": "node scripts/validate.js",
     "build": "node scripts/build.js",
-    "check": "npm test && npm run validate && npm run build"
+    "check": "npm test && npm run validate && npm run build",
+    "build:m1.2": "python3 -B milestones/m1.2/build.py",
+    "check:m1.2": "npm run build:m1.2 && python3 -B milestones/m1.2/checks/verify.py && node milestones/m1.2/checks/viewer-check.cjs && node scripts/validate.js milestones/m1.2/data/pilot.geojson && node scripts/validate.js milestones/m1.2/data/campus-draft.geojson"
   }
 }

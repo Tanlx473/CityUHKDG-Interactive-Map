@@ -1,0 +1,14 @@
+# Local inputs, configuration checks and exports contain geometry.
+__pycache__/
+*.py[cod]
+*.pdf
+*.zip
+source/vectors.json
+source/phase1-boundary-xy.csv
+data/*.geojson
+data/review-local.json
+checks/control.csv
+checks/summary.json
+checks/transforms.json
+CityUHKDG-M1.2.html
+CityUHKDG-M1.2.png

@@ -1,0 +1,3 @@
+﻿id,building_id,plan_side,plan_symbol_to_fill_m,tip_vs_fill,status,observed_date,door_sign,public_access,hours,step_free,approach,landmark,source,notes
+E,dg-p1-02,东侧,3.1,面外,需现场核查,,,,,,,,,
+S,dg-p1-02,南侧,2.82,面内,需现场核查,,,,,,,,,

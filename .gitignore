@@ -9,3 +9,12 @@ coverage/
 # Keep original field notes, exports and unreviewed photos out of Git.
 data/raw/
 data/local/
+
+# Original planning files and local research packages
+/planning/
+/data/planning/
+*.dwg
+*.dxf
+*.ifc
+*.pdf
+CityUHKDG-*.zip

@@ -76,7 +76,7 @@ aside.open #tabset{display:flex;position:absolute;margin:0;top:56px;left:0;right
 <body>
 <header class="flex"><div id="brand"><svg viewBox="0 0 32 32"><path d="M3 8 14 3v5L7 11v13l-4 2zM10 13 21 8v13l-4 2V14l-3 1v10l-4 2zM24 7l5-2v18l-12 6v-4l7-4z"/></svg></div>
 <div class="lockup"><b>城大东莞地图</b><small>CITYUHKDG MAP</small></div><div class="vrule"></div><h1>一期建筑核查</h1><span class="tag mono">M1.2</span><div class="spacer"></div>
-<span class="warning">规划草图 · 不可导航</span><button id="about" class="btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>资料与误差</button></header>
+<span class="warning">规划草图 · 不可导航</span><button id="about" class="btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>地图说明</button></header>
 <main><div id="shade"></div><aside id="panel"><nav><div id="caption" class="flex">建筑目录<span id="count"></span></div>
 <div class="find flex"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
 <input type="search" id="query" autocomplete="off" aria-label="搜索规划栋号或中英文楼名" placeholder="搜索栋号、楼名或英文名"><button class="btn" id="openList" aria-expanded="false">目录</button></div>
@@ -100,9 +100,9 @@ aside.open #tabset{display:flex;position:absolute;margin:0;top:56px;left:0;right
 <div id="identity"><div class="overline" id="code"></div><h2 id="zh"></h2><div id="en"></div></div>
 <div id="figures"></div>
 <div id="actions"><button class="primary btn" id="focus"></button><button class="btn" id="review">核对入口</button></div>
-<div id="detailFoot" class="flex"><p id="note"></p><a href="#" target="_blank" rel="noreferrer" id="evidence">打开总平面图 ↗</a></div>
+<div id="detailFoot" class="flex"><p id="note"></p></div>
 </section></div></main>
-<dialog id="info"><div class="dhead flex"><h2>资料与误差</h2><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="dmain" id="method"></div></dialog>
+<dialog id="info"><div class="dhead flex"><h2>地图说明</h2><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="dmain" id="method"></div></dialog>
 <script id="dataset" type="application/json">__MAP_DATA__</script>
 <script>
 'use strict'
@@ -156,12 +156,11 @@ function info(){
  $('zh').textContent=m.nameZh
  $('en').textContent=m.nameEn||'校方导览图未单列'
  const fig=(title,n,u='',cl='')=>'<div class="'+cl+'"><small>'+title+'</small><b>'+n+'<span class="u">'+u+'</span></b></div>'
- $('figures').innerHTML=detail?fig('东侧箭头在面外',D.audit.adminSymbolsLocalM[0].distanceM.toFixed(2),'m')+fig('南侧箭头在面内',D.audit.adminSymbolsLocalM[1].distanceM.toFixed(2),'m')+fig('已核实入口','0','处','areaItem'):
+ $('figures').innerHTML=detail?fig('东侧箭头在面外',D.markers[0].distanceM.toFixed(2),'m')+fig('南侧箭头在面内',D.markers[1].distanceM.toFixed(2),'m')+fig('已核实入口','0','处','areaItem'):
  fig('设计高度',m.heightM.toFixed(2),'m')+fig('图示层数',m.floors.replace('/',' / '))+fig('填色面积',m.area?m.area.toLocaleString('zh-CN',{maximumFractionDigits:1}):'—',m.area?'m²':'','areaItem')
  $('note').textContent=detail?'虚线段表示箭头尖端到填色边线的最短距离。箭头只提示核查方向，两处门位均待确认。':m.note
  $('focus').textContent=detail||selected===17?'一期全景':'放大查看'
  $('review').hidden=selected!==2||detail
- $('evidence').href=D.links['283322']
  $('focusTag').hidden=!detail
  $('guide').textContent=detail?'滚轮缩放 · 拖动平移':pitch?'拖动旋转 · 按住 Shift 平移 · 滚轮缩放':'拖动平移 · 滚轮缩放'
  pressed($('persp'),pitch>0);pressed($('flat'),!pitch)
@@ -169,15 +168,11 @@ function info(){
  $('legend').innerHTML=detail?key('#b1284c','2024 填色边线')+key('#006f6c','2022 屋顶线')+key('#cb7212','图示'):
  key('#b4294d','选中')+key('#4e9391','单栋候选')+key('#ab966c','组合建筑')+key('#92a3ad','规划附属')
 }
-function source(a,label){return '<a href="'+a+'" target="_blank" rel="noreferrer">'+label+' ↗</a>'}
-$('method').innerHTML='<h3>这张图能回答什么</h3><p>用来比对规划楼栋之间的相对位置、名称和设计高度。24 个建筑填色面中，17 个面暂时对应 16 个规划对象，另有 7 个面待查归属。凌空平台尚未定位。10 栋可单独测试的建筑已导出为 GeoJSON。</p>'+
-'<p>楼门、步道和门禁信息均未核实。图中的道路仅用于辨向。请勿据此导航或公开发布。</p>'+
-'<h3>三版总图与用地红线的配准</h3><p>41 个界址点中，选 8 个拟合相似变换，另用 26 个检验。7 个过近的点不参与计算。数值只反映图纸的内部一致性，不代表 GPS 或现场精度。</p>'+
-'<div class="scroll"><table><tr><th>公告月份</th><th>检验点均方根误差</th><th>最大误差</th></tr>'+D.stats.map(x=>'<tr><td>'+source(D.links[x.pmid],x.date)+'</td><td>'+(x.holdRmseM*100).toFixed(2)+' cm</td><td>'+(x.holdMaxM*100).toFixed(2)+' cm</td></tr>').join('')+'</table></div>'+
-'<h3>如何看行政楼</h3><p>在目录选择 02 栋，点“核对入口”。2024 年填色面积约 1,096 m²，2022 年 11 月屋顶线面积约 1,066 m²。两条线相近，均未验证为首层墙面。东侧箭头尖端在填色面外，南侧箭头尖端在面内。短虚线标出图上间距，不能据此确定门的坐标。</p>'+
-'<h3>立体视图的假设</h3><p>所有建筑放在同一水平面。高度取图上 H 值，着色和分层线仅为示意。图书馆低区及宿舍部分楼段按层数比例估算。关闭“示意楼段（估高）”可隐藏这些体块。不同层的层高、连廊净空及地形仍待核实。</p>'+
-'<p>校方楼名按导览图对照，规划栋号与校图图例的对应需现场确认。经纬度试算暂按 EPSG 4526，未确认原始坐标系。</p>'+
-'<h3>原始资料</h3><p>'+source(D.links['243213'],'一期红线图')+source(D.school,'校园导览图')+source('https://nr.dg.gov.cn/ghgs/phgg/','东莞市自然资源局')+'</p><p>CityUHKDG-Map　·　学生研究项目　·　2026-12-18</p>'
+$('method').innerHTML='<h3>怎样找楼</h3><p>输入楼名、英文名或规划栋号，按回车放大。搜“3 栋”定位学术楼五座，搜“AB3”定位学术楼三座。17 栋凌空平台尚无独立轮廓。</p>'+
+'<h3>怎样看图</h3><p>拖动旋转，按住 Shift 拖动可平移。滚轮或双指缩放。“俯视”切换到正北朝上的平面图，右下角复位键回到一期全景。</p>'+
+'<h3>02 行政楼</h3><p>点击“核对入口”查看填色边线和屋顶线。短虚线表示箭头尖端到填色边线的最短距离。两个箭头只提示核查方向，门位与开放情况均未核实。</p>'+
+'<h3>数据范围</h3><p>楼名参考校方导览图，建筑轮廓与设计高度根据一期总图整理。图书馆和宿舍的部分楼段按层数比例估算，可在“图层”中关闭。地形、首层墙面及实际通行情况待核实。请勿据此导航。</p>'+
+'<p>CityUHKDG-Map　·　学生研究项目　·　M1.2</p>'
 $('about').onclick=()=>$('info').showModal()
 $('close').onclick=()=>$('info').close()
 $('info').onclick=e=>{if(e.target===$('info'))$('info').close()}
@@ -394,9 +389,9 @@ function checkAdmin(){
  const p=F[15]
  polygon(ink,p,'#ffeff175','#b1284c',2.5)
  ink.save();ink.setLineDash([6,4])
- polygon(ink,D.roofs['248288'],null,'#006f6c',2)
+ polygon(ink,D.adminRoof,null,'#006f6c',2)
  ink.restore()
- for(const a of D.audit.adminSymbolsLocalM){
+ for(const a of D.markers){
   polygon(ink,a.symbol,'#f8d089aa','#b26109',2)
   let [x,y]=proj(a.tip)
   ink.save();ink.setLineDash([3,2])
@@ -432,7 +427,7 @@ function background(){
   polygon(base,D.region,g,'#89aaa1',1.2)
  }
  if($('showRoads').checked)drawRoads()
- if($('showOther').checked)for(const i of D.audit.unassigned)polygon(base,F[i],'#c0cdc9','#94aba4',.7)
+ if($('showOther').checked)for(const i of D.unassigned)polygon(base,F[i],'#c0cdc9','#94aba4',.7)
  for(const m of M){
   if(!m.paths.length)continue
   let n=Number(m.code),[top,side,stroke]=palette(n)

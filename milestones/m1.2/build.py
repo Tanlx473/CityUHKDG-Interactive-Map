@@ -122,11 +122,11 @@ def identity(n):
 def build():
     for folder in ('checks','data'):
         (ROOT/folder).mkdir(exist_ok=True)
-    names = ['vectors.json', 'phase1-boundary-xy.csv']
+    names = ['vectors.json', 'phase1-boundary-xy.csv', 'documents.csv', 'buildings.csv', 'campus-labels.csv']
     missing = [name for name in names if not (ROOT/'source'/name).is_file()]
     if missing:
         raise SystemExit('Missing local source inputs: ' + ', '.join(missing)
-                         + '. See milestones/m1.2/README.md for setup.')
+                         + '. Rendering from checked-in data only needs npm run build:m1.2.')
     v=json.loads((ROOT/'source/vectors.json').read_text(encoding='utf-8'))
     boundary = read('phase1-boundary-xy.csv')
     if [int(r['vertex']) for r in boundary] != list(range(1, 42)):
@@ -234,11 +234,17 @@ def build():
          'halls':[[xy(x) for x in clean(list(map(nov,p)))] for p in [old['hall11Roof'],*old['dormRoofs']]],
          'road':[[xy(nov(p)) for p in seg] for seg in old['road']]}
     dump('data/review-local.json',vis)
-    template=ROOT/'viewer.template.html'
-    if template.exists():
-        payload=json.dumps(vis,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-        html=template.read_text(encoding='utf-8').replace('__MAP_DATA__',payload)
-        (ROOT/'CityUHKDG-M1.2.html').write_text(html,encoding='utf-8')
+    # Only data consumed by the interactive view crosses into the display files.
+    # The full audit, registration parameters and document links stay local.
+    display_fields = ('id','code','nameZh','nameEn','aliases','planName','heightM',
+                      'floors','state','note','paths','schoolIndex','area')
+    display_meta = [{k:m[k] for k in display_fields} for m in viewer]
+    display_symbols = [{k:s[k] for k in ('key','side','tip','distanceM','nearestEdgePoint','symbol')}
+                       for s in arrow_data]
+    dump('data/building-outlines.json', {'fills':vis['fills'],'halls':vis['halls'],
+                                         'adminRoof':vis['roofs']['248288']})
+    dump('data/scene.json', {'meta':display_meta, 'region':vis['region'], 'road':vis['road'],
+                            'unassigned':audit['unassigned'], 'markers':display_symbols})
     print('Generated 17 catalog entries,',len(mapped),'plan fills,',len(draft),'single candidates, 0 verified doors.')
 
 def xy_abs(p):

@@ -2,35 +2,48 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Script } from 'node:vm'
+import { render } from '../milestones/m1.2/render.js'
 
-const stage = new URL('../milestones/m1.2/', import.meta.url)
-const read = file => readFileSync(new URL(file, stage), 'utf8').replace(/^\uFEFF/, '')
+const root = new URL('../milestones/m1.2/', import.meta.url)
+const read = file => readFileSync(new URL(file, root), 'utf8')
+const outlines = JSON.parse(read('data/building-outlines.json'))
+const scene = JSON.parse(read('data/scene.json'))
 
-test('M1.2 template has an empty data slot and valid browser scripts', () => {
-  const template = read('viewer.template.html')
-  assert.equal(template.split('__MAP_DATA__').length, 2)
-  assert.match(template, /<script id="dataset" type="application\/json">__MAP_DATA__<\/script>/)
-  const scripts = [...template.matchAll(/<script>([\s\S]+?)<\/script>/g)]
+test('M1.2 viewer is reproducible without the local planning inputs', () => {
+  const html = read('CityUHKDG-M1.2.html')
+  assert.equal(html, render())
+  assert.doesNotMatch(html, /__MAP_DATA__|https?:\/\/|\.pdf\b|originEN_m|eastOffset|northOffset|certRead|sourcePmid/i)
+  const scripts = [...html.matchAll(/<script>([\s\S]+?)<\/script>/g)]
   assert.ok(scripts.length)
   new Script(scripts.map(m => m[1]).join('\n'))
+  assert.deepEqual(Object.keys(outlines).sort(), ['adminRoof', 'fills', 'halls'])
+  assert.deepEqual(Object.keys(scene).sort(), ['markers', 'meta', 'region', 'road', 'unassigned'])
 })
 
-test('M1.2 keeps building labels distinct and records no verified entrances', () => {
-  // The columns up to verified_entrances are unquoted, with no embedded commas.
-  const [header, ...rows] = read('data/catalog.csv').trim().split(/\r?\n/)
-  const names = header.split(',')
-  const objects = rows.map(row => {
-    const fields = row.split(',')
-    return Object.fromEntries(names.map((name, i) => [name, fields[i]]))
-  })
-  assert.equal(objects.length, 17)
-  assert.equal(new Set(objects.map(row => row.id)).size, 17)
-  assert.equal(objects.filter(row => row.status === 'single').length, 10)
-  assert.ok(objects.every(row => row.verified_entrances === '0'))
-  assert.equal(objects.find(row => row.id === 'dg-p1-03').display_zh, '学术楼五座')
-  assert.equal(objects.find(row => row.id === 'dg-p1-05').display_zh, '学术楼三座')
-  assert.equal(objects.find(row => row.id === 'dg-p1-17').path_indices, '')
-  const [, ...doors] = read('data/entrance-template.csv').trim().split(/\r?\n/)
-  assert.equal(doors.length, 2)
-  assert.ok(doors.every(row => /^[ES],dg-p1-02,.*?,需现场核查,+(?:\r)?$/.test(row)))
+test('M1.2 retains the full 24 rings, building associations and displayed layers', () => {
+  const { fills, halls, adminRoof } = outlines
+  assert.equal(fills.length, 24)
+  assert.equal(fills.flat().length, 664)
+  assert.equal(fills[20].length, 512)
+  assert.equal(halls.length, 4)
+  assert.equal(scene.road.length, 94)
+  const paths = scene.meta.flatMap(b => b.paths)
+  assert.equal(paths.length, 17)
+  assert.deepEqual([...paths, ...scene.unassigned].sort((a,b) => a-b), fills.map((_,i) => i))
+  for (const ring of [...fills, ...halls, adminRoof, scene.region]) {
+    assert.ok(ring.length >= 3)
+    assert.ok(ring.every(p => p.length === 2 && p.every(n => Number.isFinite(n) && Math.abs(n) < 1000)))
+  }
+})
+
+test('M1.2 separates plan numbers, names, unlocated entries and entrance markers', () => {
+  const { meta, markers } = scene
+  assert.equal(meta.length, 17)
+  assert.equal(new Set(meta.map(row => row.id)).size, 17)
+  assert.equal(meta.filter(row => row.state === 'single').length, 10)
+  assert.equal(meta.find(row => row.id === 'dg-p1-03').nameZh, '学术楼五座')
+  assert.equal(meta.find(row => row.id === 'dg-p1-05').nameZh, '学术楼三座')
+  assert.deepEqual(meta.find(row => row.id === 'dg-p1-17').paths, [])
+  assert.deepEqual(markers.map(m => m.key), ['E', 'S'])
+  assert.ok(markers.every(m => !('entrance' in m)))
 })

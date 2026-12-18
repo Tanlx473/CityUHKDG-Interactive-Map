@@ -6,7 +6,8 @@ const path=require('node:path')
 const html=fs.readFileSync(path.join(__dirname,'../CityUHKDG-M1.2.html'),'utf8')
 const data=html.match(/<script id="dataset" type="application\/json">([\s\S]+?)<\/script>/)[1]
 const src=[...html.matchAll(/<script>([\s\S]+?)<\/script>/g)].map(m=>m[1]).join('\n')
-assert.deepEqual(JSON.parse(data),JSON.parse(fs.readFileSync(path.join(__dirname,'../data/review-local.json'),'utf8')))
+const readJSON=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../data',name),'utf8'))
+assert.deepEqual(JSON.parse(data),{...readJSON('building-outlines.json'),...readJSON('scene.json')})
 function component(width,height,canvasLib=null){
  const ctx2d=new Proxy({measureText:t=>({width:t.length*8}),createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})})
  let elements={},canvases={}
@@ -59,8 +60,8 @@ if(require.main===module){
   assert.ok(run('parts.every(o=>o.tris.every(t=>cross(...t.map(j=>o.ring[j]))>0))'))
   assert.ok(run('Object.entries(pinned).every(([n,p])=>parts.some(o=>o.n===Number(n)&&inside(p,o.ring)))'))
   fire("select(2);$('review').onclick()")
-  assert.ok(run('detail && pitch===0 && D.audit.adminSymbolsLocalM.length===2'))
-  assert.ok(run('D.audit.adminSymbolsLocalM.every(a=>{const [x,y]=proj(a.tip);return x>0&&y>0&&x<W&&y<H})'))
+  assert.ok(run('detail && pitch===0 && D.markers.length===2'))
+  assert.ok(run('D.markers.every(a=>{const [x,y]=proj(a.tip);return x>0&&y>0&&x<W&&y<H})'))
   fire("$('flat').onclick()")
   assert.equal(run('hits.length'),17)
   assert.equal(run('hit(...proj(avg(F[15])))'),2)

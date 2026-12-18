@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+# Keep original field notes, exports and unreviewed photos out of Git.
+data/raw/
+data/local/

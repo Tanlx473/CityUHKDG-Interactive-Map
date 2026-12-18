@@ -1,0 +1,112 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  color: #172d48;
+  --blue: #2259dc;
+  --muted: #60728a;
+  --border: #dce5ef;
+  --door: #f38332;
+}
+* { box-sizing: border-box }
+body, h1, h2, dl, dd { margin: 0 }
+body { display: flex; flex-direction: column; height: 100dvh }
+[hidden] { display: none !important }
+button, input { font: inherit; color: inherit; background: none; border: none }
+button { cursor: pointer }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+header, .heading, .modes, .legend, dl > div { display: flex; align-items: center }
+header { padding: 17px 26px; border-bottom: 1px solid var(--border); gap: 11px }
+.logo { width: 31px; color: var(--blue) }
+h1 { font-size: 21px; letter-spacing: -.65px }
+h1 span { color: var(--blue) }
+.notice { margin-left: auto; color: var(--muted); font-size: 13px }
+.notice::before, .legend span::before {
+  content: ""; display: inline-block; vertical-align: 1px; background: var(--door);
+  width: 8px; height: 8px; border-radius: 50%; margin-right: 7px;
+}
+main { flex: 1; min-height: 0; display: flex }
+aside {
+  width: clamp(292px, 26vw, 362px); padding: 26px 20px; border-right: 1px solid var(--border);
+  overflow: auto; display: flex; flex-direction: column;
+}
+form { position: relative; margin-bottom: 30px }
+form svg { position: absolute; top: 14px; left: 15px; width: 18px; color: var(--muted) }
+input {
+  width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px 0 43px;
+  background: #f5f8fc; height: 46px; font-size: 14px;
+}
+.heading, dl > div { justify-content: space-between }
+h2 { font-size: 16px }
+.heading { padding: 0 6px 14px }
+#total, #empty, dt, small { color: var(--muted); font-size: 13px }
+#list { display: grid; gap: 5px; margin-bottom: 25px }
+#list button {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 13px;
+  text-align: left; border-radius: 11px; padding: 13px 12px;
+}
+#list button:hover, .modes button:hover { background: #f1f5fa }
+#list [aria-pressed=true], #list [aria-pressed=true]:hover { background: #eaf0ff; color: var(--blue) }
+#list span {
+  grid-row: span 2; padding: 8px 6px; min-width: 44px; border-radius: 7px; background: #edf2f7;
+  letter-spacing: .3px; font-size: 13px; text-align: center; font-weight: 650;
+}
+#list [aria-pressed=true] span, .modes [aria-pressed=true], .modes [aria-pressed=true]:hover {
+  background: var(--blue); color: white;
+}
+strong { font-size: 15px; font-weight: 600 }
+#details { margin-top: auto; border-top: 1px solid var(--border); padding: 21px 6px 0 }
+#details h2 { margin-bottom: 17px }
+dl > div { margin-top: 10px; font-size: 14px }
+dd { font-weight: 550 }
+.canvas { position: relative; flex: 1; overflow: hidden; background: #edf3f8 }
+.modes, .compass, .legend { position: absolute; z-index: 1 }
+.modes {
+  top: 24px; right: 24px; padding: 4px; border-radius: 11px; background: #fff;
+  box-shadow: 0 2px 12px #314f7315, 0 0 0 1px #334a6614;
+}
+.modes button { border-radius: 8px; font-size: 14px; padding: 8px 19px; font-weight: 550 }
+.compass { top: 20px; left: 24px; width: 44px; font-size: 12px; font-weight: bold; color: #3b5270 }
+[data-mode=model] .compass { transform: rotate(63.435deg) }
+[data-mode=model] .compass text { transform: rotate(-63.435deg); transform-origin: 21px 6px }
+.legend { gap: 20px; bottom: 23px; left: 25px; font-size: 13px; color: #405572 }
+.legend span:first-child::before { background: var(--blue); border-radius: 2px }
+#map { width: 100%; height: 100%; display: block; user-select: none }
+.plot { fill: white; stroke: #fff; stroke-width: 6; stroke-linejoin: round }
+.shadow { fill: #203e6525; transform: translate(4px, 3px); filter: blur(1.8px) }
+[data-building] { cursor: pointer }
+[data-building] polygon { stroke: #8da8c1; stroke-width: .38; stroke-linejoin: round }
+.wall { fill: #c5d5e7 }
+.dark { fill: #a4bcd5 }
+.roof { fill: #fafdff }
+[data-building]:hover .roof { fill: #deebff }
+.active polygon { stroke: #204ccd }
+.active .wall { fill: #3869df }
+.active .dark { fill: #224fbe }
+.active .roof, .active:hover .roof { fill: #5888fb }
+#blocks text { font: 650 5px system-ui, sans-serif; fill: #365270 }
+#blocks .active text { fill: #fff }
+#blocks circle { fill: var(--door); stroke: #fff; stroke-width: .8 }
+#blocks circle:hover { stroke: #273e5c }
+@media (max-width: 720px) {
+  header { padding: 13px 14px; gap: 6px }
+  h1 { font-size: 16px }
+  .logo { width: 23px }
+  .notice { font-size: 11px }
+  main { flex-direction: column-reverse }
+  aside { width: 100%; max-height: 44dvh; border-top: 1px solid var(--border); padding: 14px; display: block }
+  form { margin-bottom: 12px }
+  input { font-size: 16px }
+  .heading, small { display: none }
+  #list { grid-auto-flow: column; grid-auto-columns: max-content; margin: 0; overflow-x: auto; padding: 3px }
+  #list button { padding: 8px; gap: 0 7px }
+  #list span { grid-row: auto; padding: 5px; min-width: 35px; font-size: 12px }
+  strong { font-size: 13px }
+  #details { margin-top: 12px; padding: 13px 3px 2px }
+  #details h2 { margin-bottom: 0; font-size: 14px }
+  dl, dl > div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px }
+  .modes { top: 13px; right: 13px }
+  .modes button { font-size: 13px; padding: 7px 13px }
+  .compass { left: 12px; top: 13px; width: 34px }
+  .legend { bottom: 12px; left: 15px; font-size: 11px }
+  #blocks text { font-size: 7px }
+  #blocks circle { r: 3px }
+}
